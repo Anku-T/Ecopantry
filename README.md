@@ -14,7 +14,7 @@ Open `http://localhost:4173`.
 
 ## Gemini AI recipes
 
-Copy `.env.example` to `.env`, set `GEMINI_API_KEY`, and optionally set `GEMINI_MODEL` (default: `gemini-2.5-flash`). Run `npm run build && npm start` for the secure Express server.
+Copy `.env.example` to `.env`, set `GEMINI_API_KEY`, and optionally set `GEMINI_MODEL` (default: `gemini-3.5-flash-lite`). Run `npm run build && npm start` for the secure Express server.
 
 The Gemini key is only read by `server.js` and is never included in the browser bundle. For GitHub Pages, deploy this Express server separately (for example, on Render or Railway), then add its public HTTPS origin as the GitHub Actions secret `VITE_API_URL`. GitHub Pages serves the frontend only; API credentials must remain on the backend.
 

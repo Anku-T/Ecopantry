@@ -100,7 +100,7 @@ app.post('/api/recipes', async (req, res) => {
   }
 
   try {
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+    const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
     const referenceText = await fetchRecipeReferences()
     const prompt = `You are a safe home-cooking recipe assistant named EcoPantry.
 Create 2 highly diverse, creative, beginner-friendly recipes using the provided selected ingredients.
