@@ -4,10 +4,7 @@
 
 EcoPantry is a responsive food-waste companion that helps you track pantry ingredients, prioritize items nearing their use-by date, generate practical recipes with available food, and measure illustrative environmental impact.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_EcoPantry-4A6B53?style=for-the-badge&logo=github-pages&logoColor=white)](https://anku-t.github.io/Ecopantry/)
-[![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
-[![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_EcoPantry-4A6B53?style=for-the-badge&logo=github-pages&logoColor=white)]([https://anku-t.github.io/Ecopantry/](https://ecopantry-iu3a.onrender.com/))
 
 > EcoPantry is a frontend prototype. Pantry and preference data is stored in the browser. Recipe generation is optional and runs through a secure server endpoint.
 
