@@ -882,4 +882,22 @@
   .theme-toggle span {
     display: none;
   }
+
+  .hero-art {
+    height: 180px;
+  }
+  .hero-art img {
+    max-width: 260px;
+  }
+  .recipe-actions {
+    grid-template-columns: 1fr;
+  }
+  .recipe-action {
+    width: 100%;
+  }
+}
+@media (min-width: 681px) and (max-width: 1024px) {
+  .recipe-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

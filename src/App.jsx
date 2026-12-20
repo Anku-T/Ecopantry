@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Apple, ArrowRight, Award, ChefHat, Clock3, Leaf, Recycle, Salad, Sparkles, Trash2, Plus, X, Droplets, CloudSun, CheckCircle2, Moon, Sun, Download, RefreshCw } from 'lucide-react'
 import './App.css'
+import ecopantryHero from './assets/Ecopantry_heroart.svg'
 
 const demoInventory = [
-  { id: 1, name: 'Spinach', quantity: '1 bag', expiry: offsetDate(1), emoji: '🥬' },
-  { id: 2, name: 'Cherry tomatoes', quantity: '250 g', expiry: offsetDate(2), emoji: '🍅' },
-  { id: 3, name: 'Milk', quantity: '1 litre', expiry: offsetDate(4), emoji: '🥛' },
-  { id: 4, name: 'Carrots', quantity: '500 g', expiry: offsetDate(7), emoji: '🥕' },
+  { id: 1, name: 'Spinach', quantity: '1 bag', expiry: offsetDate(1) },
+  { id: 2, name: 'Cherry tomatoes', quantity: '250 g', expiry: offsetDate(2) },
+  { id: 3, name: 'Milk', quantity: '1 litre', expiry: offsetDate(4) },
+  { id: 4, name: 'Carrots', quantity: '500 g', expiry: offsetDate(7) },
 ]
 
 function offsetDate(days) {
@@ -37,7 +38,7 @@ function App() {
   const [updatingId, setUpdatingId] = useState(null)
   const [error, setError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
-  const [form, setForm] = useState({ name: '', quantity: '', expiry: '', emoji: '🥕' })
+  const [form, setForm] = useState({ name: '', quantity: '', expiry: '' })
 
   useEffect(() => localStorage.setItem('ecopantry-inventory', JSON.stringify(inventory)), [inventory])
   useEffect(() => localStorage.setItem('ecopantry-saved-kg', String(savedKg)), [savedKg])
@@ -62,7 +63,7 @@ function App() {
     if (!form.name.trim() || !form.quantity.trim()) return
     const expiry = form.expiry || estimatedExpiry(form.name)
     setInventory(items => [...items, { ...form, id: Date.now(), name: form.name.trim(), quantity: form.quantity.trim(), expiry, expiryEstimated: !form.expiry }])
-    setForm({ name: '', quantity: '', expiry: '', emoji: '🥕' })
+    setForm({ name: '', quantity: '', expiry: '' })
     setFormOpen(false)
   }
 
@@ -108,12 +109,67 @@ function App() {
     setPage('badges')
   }
 
+  function deleteRecipe(recipe) {
+    const id = recipe.id || recipe.name
+    setRecipes(current => current.filter(item => (item.id || item.name) !== id))
+    setSavedRecipes(current => current.filter(item => (item.id || item.name) !== id))
+  }
+
+  function saveRecipe(recipe) {
+    const id = recipe.id || recipe.name
+    setSavedRecipes(current => [{ ...recipe, id }, ...current.filter(item => (item.id || item.name) !== id)])
+    const sections = [
+      recipe.name,
+      `Prep time: ${recipe.prepTime || 'Not specified'}`,
+      `Cook time: ${recipe.cookTime || 'Not specified'}`,
+      `Servings: ${recipe.servings || 'Not specified'}`,
+      '', 'PANTRY INGREDIENTS USED', ...(recipe.selectedIngredientsUsed || []).map(item => `- ${item}`),
+      '', 'INGREDIENTS WITH EXACT QUANTITIES', ...(recipe.ingredients || []).map(item => `- ${item}`),
+      ...(recipe.additionalIngredients?.length ? ['', 'OPTIONAL EXTRAS', ...recipe.additionalIngredients.map(item => `- ${item}`)] : []),
+      '', 'STEP-BY-STEP INSTRUCTIONS', ...(recipe.instructions || []).map((step, index) => `${index + 1}. ${step}`),
+      '', 'SAFETY & WASTE-SAVING TIPS',
+      ...(recipe.safetyTips || ['Inspect food carefully and discard anything moldy, unusually smelling, or suspected to be spoiled. A date alone does not prove safety.']).map(item => `- ${item}`),
+      ...(recipe.wasteSavingTips || []).map(item => `- ${item}`)
+    ]
+    const blob = new Blob([sections.join('\n')], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${recipe.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'recipe'}.txt`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  async function updateRecipe(recipe) {
+    const id = recipe.id || recipe.name
+    setUpdatingId(id)
+    try {
+      const apiBase = import.meta.env.VITE_API_URL || ''
+      const usable = inventory.map(withEstimatedExpiry).filter(item => daysUntil(item.expiry) >= 0)
+      const response = await fetch(`${apiBase}/api/recipes`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'update', existingRecipe: recipe, ingredients: usable.map(item => ({ name: item.name, quantity: item.quantity, expiry: item.expiry, expiryEstimated: item.expiryEstimated })) }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok || !Array.isArray(data.recipes) || !data.recipes.length) throw new Error('Update unavailable')
+      const updated = { ...data.recipes[0], id }
+      setRecipes(current => current.map(item => ((item.id || item.name) === id ? updated : item)))
+      setSavedRecipes(current => current.map(item => ((item.id || item.name) === id ? updated : item)))
+    } catch {
+      setError('The recipe could not be updated right now. Your existing recipe has been kept.')
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <button className="brand" onClick={() => setPage('home')} aria-label="EcoPantry home">
           <span className="brand-mark"><Leaf size={22} fill="currentColor" /></span>
-          <span>Sage &amp; Hearth</span>
+          <span>Ecopantry</span>
         </button>
         <nav>
           {navItems.map(([key, label, Icon]) => (
@@ -141,7 +197,8 @@ function App() {
         )}
         {page === 'recipes' && (
           <RecipesPage inventory={inventory} selected={selected} toggleSelected={toggleSelected} generateRecipes={generateRecipes}
-            loading={loading} error={error} recipes={recipes} setError={setError} />
+            loading={loading} updatingId={updatingId} error={error} recipes={recipes} savedRecipes={savedRecipes}
+            deleteRecipe={deleteRecipe} saveRecipe={saveRecipe} updateRecipe={updateRecipe} setError={setError} />
         )}
         {page === 'impact' && <ImpactPage savedKg={savedKg} />}
         {page === 'badges' && <BadgesPage savedKg={savedKg} onInventory={() => setPage('inventory')} />}
@@ -168,11 +225,8 @@ function HomePage({ attention, onStart }) {
           <p>Track what you have, find delicious ways to use it, and keep good food out of the bin.</p>
           <button className="primary-button" onClick={onStart}>Start saving food <ArrowRight size={18} /></button>
         </div>
-        <div className="hero-art" aria-label="Illustration of fresh vegetables">
-          <div className="sun" />
-          <span className="veg tomato">🍅</span><span className="veg carrot">🥕</span>
-          <span className="veg broccoli">🥦</span><span className="leaf leaf-one">🌿</span>
-          <span className="leaf leaf-two">🌿</span>
+        <div className="hero-art" aria-label="Illustration of fresh pantry ingredients">
+          <img src={ecopantryHero} alt="Fresh food and pantry ingredients" />
         </div>
       </section>
 
@@ -225,7 +279,7 @@ function InventoryPage({ inventory, formOpen, setFormOpen, form, setForm, addIte
             const expired = days !== null && days < 0
             return (
               <article className={attention ? 'inventory-item attention' : 'inventory-item'} key={item.id}>
-                <div className="food-emoji">{item.emoji || '🥕'}</div>
+                <div className="food-emoji"><Apple size={28} /></div>
                 <div className="food-info"><h3>{item.name}</h3><p>{item.quantity}</p></div>
                 <div className="expiry"><span className={expired ? 'status expired' : attention ? 'status soon' : 'status'}>
                   {expired ? 'Expired' : days === 0 ? 'Use today' : `${days} day${days !== 1 ? 's' : ''} left`}
@@ -251,45 +305,61 @@ function makeDemoRecipes(items) {
   ]
 }
 
-function RecipesPage({ inventory, selected, toggleSelected, generateRecipes, loading, error, recipes, setError }) {
+function RecipesPage({ inventory, selected, toggleSelected, generateRecipes, loading, updatingId, error, recipes, savedRecipes, deleteRecipe, saveRecipe, updateRecipe, setError }) {
+  const allRecipes = [
+    ...recipes,
+    ...savedRecipes.filter(saved => !recipes.some(recipe => (recipe.id || recipe.name) === (saved.id || saved.name)))
+  ]
+
+  function renderRecipeCard(recipe) {
+    const id = recipe.id || recipe.name
+    const isUpdating = updatingId === id
+    return (
+      <article className="recipe-card" key={id}>
+        <div className="recipe-art"><Salad size={56} /><span>{recipe.cookTime || recipe.time || '20 min'} cook</span></div>
+        <div className="recipe-body">
+          <h2>{recipe.name}</h2>
+          <div className="recipe-meta">
+            <span><Clock3 size={15} /> Prep {recipe.prepTime || '10 min'}</span>
+            <span><Clock3 size={15} /> Cook {recipe.cookTime || '20 min'}</span>
+            <span>Servings {recipe.servings || '2'}</span>
+            <span><ChefHat size={15} /> {recipe.difficulty || 'Easy'}</span>
+          </div>
+          {(recipe.selectedIngredientsUsed || []).length > 0 && <><h4>Pantry ingredients used</h4><div className="ingredient-tags">{recipe.selectedIngredientsUsed.map((item, i) => <span key={i}>{item}</span>)}</div></>}
+          {(recipe.additionalIngredients || []).length > 0 && <><h4>Optional extras</h4><ul>{recipe.additionalIngredients.map((item, i) => <li key={i}>{item}</li>)}</ul></>}
+          <h4>Ingredients &amp; exact quantities</h4><ul>{(recipe.ingredients || []).map((item, i) => <li key={i}>{item}</li>)}</ul>
+          <h4>Step-by-step</h4><ol>{(recipe.instructions || []).map((step, i) => <li key={i}>{step}</li>)}</ol>
+          {(recipe.safetyTips?.length || recipe.wasteSavingTips?.length) && <><h4>Safety &amp; waste-saving tips</h4><ul>{[...(recipe.safetyTips || []), ...(recipe.wasteSavingTips || [])].map((tip, i) => <li key={i}>{tip}</li>)}</ul></>}
+          <p className="safety-note">Dates are estimates, not proof of safety. Discard food that is moldy, unusually smelling, or suspected to be spoiled.</p>
+          <div className="recipe-actions" aria-label="Recipe actions">
+            <button type="button" className="recipe-action delete" onClick={() => deleteRecipe(recipe)} disabled={loading || isUpdating}><Trash2 size={17} /> Delete</button>
+            <button type="button" className="recipe-action save" onClick={() => saveRecipe(recipe)} disabled={loading || isUpdating}><Download size={17} /> Save</button>
+            <button type="button" className="recipe-action update" onClick={() => updateRecipe(recipe)} disabled={loading || isUpdating}>{isUpdating ? <><span className="spinner" /> Updating…</> : <><RefreshCw size={17} /> Update</>}</button>
+          </div>
+        </div>
+      </article>
+    )
+  }
+
   return (
     <div className="page">
-      <header className="page-header">
-        <div><span className="eyebrow">AI kitchen assistant</span><h1>Recipe generator</h1></div>
-      </header>
+      <header className="page-header"><div><span className="eyebrow">AI kitchen assistant</span><h1>Recipe generator</h1></div></header>
       <div className="ingredient-picker">
-        <div className="picker-heading"><h3>Choose ingredients <small>({selected.length || 'All'} selected)</small></h3><button onClick={() => setError('')}>Clear errors</button></div>
+        <div className="picker-heading"><h3>Choose ingredients <small>({selected.length || 'All'} selected)</small></h3></div>
         <div className="chips">
           {inventory.map(withEstimatedExpiry).filter(item => daysUntil(item.expiry) >= 0).map(item => (
-            <button key={item.id} className={selected.includes(item.id) ? 'chip selected' : 'chip'} onClick={() => toggleSelected(item.id)}>
-              <span>{item.emoji || '🥕'}</span>{item.name}{daysUntil(item.expiry) <= 3 && <i>Use soon</i>}
+            <button key={item.id} className={selected.includes(item.id) ? 'chip selected' : 'chip'} onClick={() => toggleSelected(item.id)} disabled={loading || updatingId !== null}>
+              <Apple size={16} />{item.name}{daysUntil(item.expiry) <= 3 && <i>Use soon</i>}
             </button>
           ))}
         </div>
-        <button className="primary-button generate" onClick={generateRecipes} disabled={loading}>
+        <button className="primary-button generate" onClick={generateRecipes} disabled={loading || updatingId !== null}>
           {loading ? <><span className="spinner" /> Creating recipes…</> : <><Sparkles size={18} /> Generate recipes</>}
         </button>
       </div>
-      {error && <div className="error-message">{error}</div>}
-      {recipes.length > 0 && (
-        <div className="recipe-grid">
-          {recipes.map((recipe, index) => (
-            <article className="recipe-card" key={index}>
-              <div className="recipe-art"><Salad size={56} /><span>{recipe.cookTime || recipe.time || '20 min'} cook</span></div>
-              <div className="recipe-body">
-                <h2>{recipe.name}</h2>
-                <div className="recipe-meta"><span><Clock3 size={15} /> Prep {recipe.prepTime || '10 min'}</span><span><ChefHat size={15} /> {recipe.difficulty || 'Easy'}</span></div>
-                {(recipe.selectedIngredientsUsed || []).length > 0 && <><h4>Pantry ingredients used</h4><div className="ingredient-tags">{recipe.selectedIngredientsUsed.map((item, i) => <span key={i}>{item}</span>)}</div></>}
-                {(recipe.additionalIngredients || []).length > 0 && <><h4>Additional ingredients</h4><ul>{recipe.additionalIngredients.map((item, i) => <li key={i}>{item}</li>)}</ul></>}
-                <h4>Ingredients &amp; quantities</h4><ul>{(recipe.ingredients || []).map((item, i) => <li key={i}>{item}</li>)}</ul>
-                <h4>Step-by-step</h4><ol>{(recipe.instructions || []).map((step, i) => <li key={i}>{step}</li>)}</ol>
-                <p className="safety-note">Food safety: dates are estimates, not guarantees. Inspect food carefully and discard anything you suspect is spoiled or unsafe.</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-      {!loading && recipes.length === 0 && !error && <div className="recipe-placeholder"><ChefHat size={46} /><h3>Ready to cook smarter?</h3><p>Select ingredients and EcoPantry will put them first.</p></div>}
+      {error && <div className="error-message" role="status">{error}</div>}
+      {allRecipes.length > 0 && <div className="recipe-grid">{allRecipes.map(renderRecipeCard)}</div>}
+      {!loading && allRecipes.length === 0 && <div className="recipe-placeholder"><ChefHat size={46} /><h3>Ready to cook smarter?</h3><p>Select ingredients and EcoPantry will put them first.</p></div>}
     </div>
   )
 }
@@ -351,9 +421,8 @@ function estimatedExpiry(name) {
 }
 
 function withEstimatedExpiry(item) {
-  if (item.expiry) return item
-  const expiry = estimatedExpiry(item.name)
-  return { ...item, expiry, expiryEstimated: true }
+  if (!item.expiry) return { ...item, expiry: estimatedExpiry(item.name) }
+  return item
 }
 
 export default App

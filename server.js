@@ -102,7 +102,11 @@ app.post('/api/recipes', async (req, res) => {
   try {
     const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
     const referenceText = await fetchRecipeReferences()
+    const existingRecipeNote = req.body.mode === 'update' && req.body.existingRecipe
+      ? `This is an UPDATE request. Adapt and regenerate the existing recipe creatively: ${JSON.stringify(req.body.existingRecipe)}. Keep the dish useful and change it to fit the latest safe pantry ingredients.`
+      : 'This is a NEW recipe request.'
     const prompt = `You are a safe home-cooking recipe assistant named EcoPantry.
+${existingRecipeNote}
 Create 2 highly diverse, creative, beginner-friendly recipes using the provided selected ingredients.
 Choose real dishes such as pizza, momo, cake, curry, tacos, fritters, soup, salad, pasta, dumplings, or another fitting dish—do not default to skillet or veggie bowl for every ingredient.
 Prioritize ingredients nearing their use-by date, but never treat a date alone as proof of safety.
