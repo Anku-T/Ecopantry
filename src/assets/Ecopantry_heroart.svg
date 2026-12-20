@@ -1,146 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 680" width="1024" height="680">
-  <defs>
-    
-    <linearGradient id="dropMain" x1="25%" y1="10%" x2="80%" y2="90%">
-      <stop offset="0%" stop-color="#3BA6C9" />
-      <stop offset="55%" stop-color="#228AB2" />
-      <stop offset="100%" stop-color="#146489" />
-    </linearGradient>
-
-    <linearGradient id="dropShadow" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1B7FA6" />
-      <stop offset="100%" stop-color="#0E4A68" />
-    </linearGradient>
-
-    
-    <linearGradient id="leafLight" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#76AA5B" />
-      <stop offset="100%" stop-color="#4B8346" />
-    </linearGradient>
-
-    <linearGradient id="leafMid" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2A7C6F" />
-      <stop offset="100%" stop-color="#1A584D" />
-    </linearGradient>
-
-    <linearGradient id="leafDark" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#286B51" />
-      <stop offset="100%" stop-color="#1B4D36" />
-    </linearGradient>
-
-    <linearGradient id="splashBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2B95BD" />
-      <stop offset="100%" stop-color="#176B91" />
-    </linearGradient>
-
-    <linearGradient id="splashGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6DA45B" />
-      <stop offset="100%" stop-color="#49814B" />
-    </linearGradient>
-  </defs>
-
-  
-  <rect width="1024" height="680" fill="#FCFCF2" />
-
-  
-  <g transform="translate(512, 200)">
-
-    
-    <path d="M -98 -68
-             C -162 -30, -196 34, -158 84
-             C -122 132, -45 124, 18 76
-             C -40 100, -108 102, -138 66
-             C -166 32, -142 -28, -98 -68 Z" fill="url(#leafLight)" />
-
-    
-    <path d="M 88 -48
-             C 148 -10, 162 60, 114 114
-             C 140 62, 132 -2, 88 -48 Z" fill="url(#leafLight)" />
-
-    
-    <path d="M 78 -68
-             C 82 -106, 98 -126, 114 -116
-             C 126 -108, 112 -84, 78 -68 Z" fill="url(#splashBlue)" />
-
-    
-    <path d="M 98 -44
-             C 124 -70, 160 -72, 166 -48
-             C 170 -30, 138 -36, 98 -44 Z" fill="url(#splashGreen)" />
-
-    
-    <path d="M 0 -150
-             C -18 -94, -106 -18, -102 36
-             C -98 86, -42 104, 12 68
-             C 56 40, 86 12, 86 -14
-             C 86 -68, 22 -118, 0 -150 Z" fill="url(#dropMain)" />
-
-    
-    <path d="M 0 -150
-             C 22 -118, 86 -68, 86 -14
-             C 86 6, 62 32, 26 56
-             C 52 24, 58 -16, 40 -62
-             C 26 -96, 12 -124, 0 -150 Z" fill="url(#dropShadow)" opacity="0.55" />
-
-    
-    <path d="M -22 -78
-             C -46 -46, -70 -12, -74 14
-             C -76 28, -62 28, -56 16
-             C -44 -8, -28 -36, -12 -64
-             C -8 -72, -16 -84, -22 -78 Z" fill="#FFFFFF" opacity="0.92" />
-
-    
-    <path d="M -98 134
-             C -42 126, 14 78, 50 38
-             C 78 6, 108 4, 114 38
-             C 122 86, 84 142, 16 154
-             C -32 162, -74 150, -98 134 Z" fill="url(#leafMid)" />
-
-    
-    <path d="M -64 142
-             C -20 124, 24 88, 56 54
-             C 80 28, 104 34, 104 62
-             C 104 102, 66 138, 14 148
-             C -16 154, -44 150, -64 142 Z" fill="url(#leafDark)" />
-
-    
-    <path d="M -146 68
-             C -114 108, -56 106, -4 62
-             C 34 30, 74 -8, 102 18
-             C 118 32, 116 56, 106 70
-             C 102 44, 84 28, 54 48
-             C 20 70, -24 118, -86 116
-             C -116 114, -138 96, -146 68 Z" fill="url(#leafLight)" />
-  </g>
-
-  
-  <g transform="translate(512, 512)" text-anchor="middle" font-family="&#39;Fraunces&#39;, &#39;Georgia&#39;, &#39;Trebuchet MS&#39;, sans-serif" font-weight="800" font-size="146" letter-spacing="-2">
-    
-    <text x="-318" y="0" fill="#235B2B">E</text>
-    
-    <text x="-222" y="0" fill="#548B44">c</text>
-    
-    <g transform="translate(-140, -39)">
-      <path d="M -38 22
-               C -40 -22, 0 -46, 40 -42
-               C 44 0, 24 40, -14 44
-               C -28 45, -37 36, -38 22 Z" fill="#235B2B" />
-      
-      <path d="M -26 24
-               C -18 -6, 6 -22, 30 -30
-               C 20 -2, 0 20, -26 24 Z" fill="#FCFCF2" />
-      <path d="M -28 28 C -8 8, 12 -10, 32 -32" stroke="#235B2B" stroke-width="5" stroke-linecap="round" fill="none" />
-    </g>
-    
-    <text x="148" y="0" fill="#235B2B">Pantry</text>
-  </g>
-
-  
-  <g transform="translate(512, 578)">
-    
-    <polygon points="-422,0 -334,-3 -334,3" fill="#2A6132" />
-    
-    <text x="0" y="7" text-anchor="middle" font-family="&#39;Plus Jakarta Sans&#39;, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, sans-serif" font-size="31" font-weight="500" letter-spacing="0.4" fill="#235B2B">Save Food. Save Water. Save Our Planet.</text>
-    
-    <polygon points="422,0 334,-3 334,3" fill="#2A6132" />
-  </g>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 26.2.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 1024 680" style="enable-background:new 0 0 1024 680;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:url(#SVGID_1_);}
+	.st1{fill:url(#SVGID_00000071556153962689658440000010958217383410340543_);}
+	.st2{fill:url(#SVGID_00000160153924123699620670000000650164308367116418_);}
+	.st3{fill:url(#SVGID_00000050664629529913325170000007288987126245743014_);}
+	.st4{fill:url(#SVGID_00000007389137873681430550000014507013033195853733_);}
+	.st5{opacity:0.55;fill:url(#SVGID_00000134220256245895306030000005386494448770590603_);enable-background:new    ;}
+	.st6{opacity:0.92;fill:#FFFFFF;enable-background:new    ;}
+	.st7{fill:url(#SVGID_00000129205989400051114430000014486896336878919581_);}
+	.st8{fill:url(#SVGID_00000101808740548872241360000012993572289029242540_);}
+	.st9{fill:url(#SVGID_00000160176193840422207950000003181022320093751947_);}
+	.st10{fill:#235B2B;}
+	.st11{font-family:'Georgia-Bold';}
+	.st12{font-size:146px;}
+	.st13{letter-spacing:-1;}
+	.st14{fill:#548B44;}
+	.st15{fill:#FCFCF2;}
+	.st16{fill:none;stroke:#235B2B;stroke-width:5;stroke-linecap:round;}
+	.st17{fill:#2A6132;}
+	.st18{font-family:'HelveticaNeue-Medium';}
+	.st19{font-size:31px;}
+</style>
+<g transform="translate(512, 200)">
+	
+		<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="-1291.0088" y1="2291.0388" x2="-1290.0088" y2="2290.0388" gradientTransform="matrix(191.9194 0 0 -184.2488 247578.7031 422069.5938)">
+		<stop  offset="0" style="stop-color:#76AA5B"/>
+		<stop  offset="1" style="stop-color:#4B8346"/>
+	</linearGradient>
+	<path class="st0" d="M-98-68c-64,38-98,102-60,152c36,48,113,40,176-8c-58,24-126,26-156-10C-166,32-142-28-98-68z"/>
+	
+		<linearGradient id="SVGID_00000135656733501588467010000011098183049716583299_" gradientUnits="userSpaceOnUse" x1="-1280.7295" y1="2289.7737" x2="-1279.7295" y2="2288.7737" gradientTransform="matrix(54.8764 0 0 -162 70369.9844 370895)">
+		<stop  offset="0" style="stop-color:#76AA5B"/>
+		<stop  offset="1" style="stop-color:#4B8346"/>
+	</linearGradient>
+	<path style="fill:url(#SVGID_00000135656733501588467010000011098183049716583299_);" d="M88-48c60,38,74,108,26,162
+		C140,62,132-2,88-48z"/>
+	
+		<linearGradient id="SVGID_00000147212854879171903750000008404050437482929318_" gradientUnits="userSpaceOnUse" x1="-1275.5723" y1="2264.9868" x2="-1274.5723" y2="2263.9868" gradientTransform="matrix(40.2307 0 0 -50.5585 51393.7422 114397.6406)">
+		<stop  offset="0" style="stop-color:#2B95BD"/>
+		<stop  offset="1" style="stop-color:#176B91"/>
+	</linearGradient>
+	<path style="fill:url(#SVGID_00000147212854879171903750000008404050437482929318_);" d="M78-68c4-38,20-58,36-48
+		C126-108,112-84,78-68z"/>
+	
+		<linearGradient id="SVGID_00000104708491904319464620000013948308106488127911_" gradientUnits="userSpaceOnUse" x1="-1283.5402" y1="2237.3601" x2="-1282.5402" y2="2236.3601" gradientTransform="matrix(68.3383 0 0 -28.5817 87813.0859 63882.7148)">
+		<stop  offset="0" style="stop-color:#6DA45B"/>
+		<stop  offset="1" style="stop-color:#49814B"/>
+	</linearGradient>
+	<path style="fill:url(#SVGID_00000104708491904319464620000013948308106488127911_);" d="M98-44c26-26,62-28,68-4
+		C170-30,138-36,98-44z"/>
+	
+		<linearGradient id="SVGID_00000058552128714158673700000017733620035872063143_" gradientUnits="userSpaceOnUse" x1="-1290.6791" y1="2293.1594" x2="-1290.129" y2="2292.3594" gradientTransform="matrix(188.1322 0 0 -236.9112 242746.0312 543163.75)">
+		<stop  offset="0" style="stop-color:#3BA6C9"/>
+		<stop  offset="0.55" style="stop-color:#228AB2"/>
+		<stop  offset="1" style="stop-color:#146489"/>
+	</linearGradient>
+	<path style="fill:url(#SVGID_00000058552128714158673700000017733620035872063143_);" d="M0-150C-18-94-106-18-102,36
+		c4,50,60,68,114,32c44-28,74-56,74-82C86-68,22-118,0-150z"/>
+	
+		<linearGradient id="SVGID_00000169558772653147138580000011819407796585190547_" gradientUnits="userSpaceOnUse" x1="-1285.9661" y1="2292.0991" x2="-1284.9661" y2="2291.0991" gradientTransform="matrix(86 0 0 -206 110587 472037)">
+		<stop  offset="0" style="stop-color:#1B7FA6"/>
+		<stop  offset="1" style="stop-color:#0E4A68"/>
+	</linearGradient>
+	<path style="opacity:0.55;fill:url(#SVGID_00000169558772653147138580000011819407796585190547_);enable-background:new    ;" d="
+		M0-150c22,32,86,82,86,136c0,20-24,46-60,70C52,24,58-16,40-62C26-96,12-124,0-150z"/>
+	<path class="st6" d="M-22-78c-24,32-48,66-52,92c-2,14,12,14,18,2c12-24,28-52,44-80C-8-72-16-84-22-78z"/>
+	
+		<linearGradient id="SVGID_00000038397670291165368200000004376017968850282121_" gradientUnits="userSpaceOnUse" x1="-1291.3064" y1="2288.325" x2="-1290.3064" y2="2287.325" gradientTransform="matrix(213.0542 0 0 -143.3021 275024.2188 327932.2812)">
+		<stop  offset="0" style="stop-color:#2A7C6F"/>
+		<stop  offset="1" style="stop-color:#1A584D"/>
+	</linearGradient>
+	<path style="fill:url(#SVGID_00000038397670291165368200000004376017968850282121_);" d="M-98,134c56-8,112-56,148-96
+		c28-32,58-34,64,0c8,48-30,104-98,116C-32,162-74,150-98,134z"/>
+	
+		<linearGradient id="SVGID_00000145023918091484213010000008130083058229549487_" gradientUnits="userSpaceOnUse" x1="-1290.3392" y1="2284.9702" x2="-1289.3392" y2="2283.9702" gradientTransform="matrix(168 0 0 -113.4765 216713 259327.8125)">
+		<stop  offset="0" style="stop-color:#286B51"/>
+		<stop  offset="1" style="stop-color:#1B4D36"/>
+	</linearGradient>
+	<path style="fill:url(#SVGID_00000145023918091484213010000008130083058229549487_);" d="M-64,142c44-18,88-54,120-88
+		c24-26,48-20,48,8c0,40-38,76-90,86C-16,154-44,150-64,142z"/>
+	
+		<linearGradient id="SVGID_00000043419168385826697000000009773342270084153473_" gradientUnits="userSpaceOnUse" x1="-1291.9637" y1="2283.9736" x2="-1290.9637" y2="2282.9736" gradientTransform="matrix(259.7645 0 0 -106.6966 335466.0312 243699.2344)">
+		<stop  offset="0" style="stop-color:#76AA5B"/>
+		<stop  offset="1" style="stop-color:#4B8346"/>
+	</linearGradient>
+	<path style="fill:url(#SVGID_00000043419168385826697000000009773342270084153473_);" d="M-146,68c32,40,90,38,142-6
+		C34,30,74-8,102,18c16,14,14,38,4,52c-4-26-22-42-52-22c-34,22-78,70-140,68C-116,114-138,96-146,68z"/>
+</g>
+<g transform="translate(512, 512)">
+	<text transform="matrix(1 0 0 1 -369.647 0)" class="st10 st11 st12 st13">E</text>
+	<text transform="matrix(1 0 0 1 -259.7812 0)" class="st14 st11 st12 st13">c</text>
+	<g transform="translate(-140, -39)">
+		<path class="st10" d="M-38,22c-2-44,38-68,78-64c4,42-16,82-54,86C-28,45-37,36-38,22z"/>
+		<path class="st15" d="M-26,24c8-30,32-46,56-54C20-2,0,20-26,24z"/>
+		<path class="st16" d="M-28,28C-8,8,12-10,32-32"/>
+	</g>
+	<text transform="matrix(1 0 0 1 -99.0405 0)" class="st10 st11 st12 st13">Pantry</text>
+</g>
+<g transform="translate(512, 578)">
+	<polygon class="st17" points="-422,0 -334,-3 -334,3 	"/>
+	<text transform="matrix(1 0 0 1 -301.5848 7)" class="st10 st18 st19">Save Food. Save Water. Save Our Planet.</text>
+	<polygon class="st17" points="422,0 334,-3 334,3 	"/>
+</g>
 </svg>
