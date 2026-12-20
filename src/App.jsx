@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Apple, ArrowRight, Award, ChefHat, Clock3, Leaf, Recycle, Salad, Sparkles, Trash2, Plus, X, Droplets, CloudSun, CheckCircle2, Moon, Sun } from 'lucide-react'
+import { Apple, ArrowRight, Award, ChefHat, Clock3, Leaf, Recycle, Salad, Sparkles, Trash2, Plus, X, Droplets, CloudSun, CheckCircle2, Moon, Sun, Download, RefreshCw } from 'lucide-react'
 import './App.css'
 
 const demoInventory = [
@@ -30,13 +30,18 @@ function App() {
   const [savedKg, setSavedKg] = useState(() => Number(localStorage.getItem('ecopantry-saved-kg')) || 2.4)
   const [selected, setSelected] = useState([])
   const [recipes, setRecipes] = useState([])
+  const [savedRecipes, setSavedRecipes] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ecopantry-saved-recipes')) || [] } catch { return [] }
+  })
   const [loading, setLoading] = useState(false)
+  const [updatingId, setUpdatingId] = useState(null)
   const [error, setError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [form, setForm] = useState({ name: '', quantity: '', expiry: '', emoji: '🥕' })
 
   useEffect(() => localStorage.setItem('ecopantry-inventory', JSON.stringify(inventory)), [inventory])
   useEffect(() => localStorage.setItem('ecopantry-saved-kg', String(savedKg)), [savedKg])
+  useEffect(() => localStorage.setItem('ecopantry-saved-recipes', JSON.stringify(savedRecipes)), [savedRecipes])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('ecopantry-theme', theme)
@@ -54,8 +59,9 @@ function App() {
 
   function addItem(event) {
     event.preventDefault()
-    if (!form.name.trim() || !form.quantity.trim() || !form.expiry) return
-    setInventory(items => [...items, { ...form, id: Date.now(), name: form.name.trim(), quantity: form.quantity.trim() }])
+    if (!form.name.trim() || !form.quantity.trim()) return
+    const expiry = form.expiry || estimatedExpiry(form.name)
+    setInventory(items => [...items, { ...form, id: Date.now(), name: form.name.trim(), quantity: form.quantity.trim(), expiry, expiryEstimated: !form.expiry }])
     setForm({ name: '', quantity: '', expiry: '', emoji: '🥕' })
     setFormOpen(false)
   }
@@ -68,7 +74,9 @@ function App() {
     setError('')
     setLoading(true)
     setRecipes([])
-    const usable = inventory.filter(item => (selected.length === 0 || selected.includes(item.id)) && daysUntil(item.expiry) >= 0)
+    const usable = inventory
+      .map(withEstimatedExpiry)
+      .filter(item => (selected.length === 0 || selected.includes(item.id)) && daysUntil(item.expiry) >= 0)
       .sort((a, b) => daysUntil(a.expiry) - daysUntil(b.expiry))
     if (!usable.length) {
       setLoading(false)
@@ -202,7 +210,7 @@ function InventoryPage({ inventory, formOpen, setFormOpen, form, setForm, addIte
           <button type="button" className="close-button" onClick={() => setFormOpen(false)}><X size={18} /></button>
           <label>Ingredient name<input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="e.g. Spinach" required /></label>
           <label>Quantity<input value={form.quantity} onChange={e => setForm({ ...form, quantity: e.target.value })} placeholder="e.g. 1 bag or 250 g" required /></label>
-          <label>Expiry / best-before<input type="date" value={form.expiry} onChange={e => setForm({ ...form, expiry: e.target.value })} required /></label>
+          <label>Expiry / best-before <small>(optional)</small><input type="date" value={form.expiry} onChange={e => setForm({ ...form, expiry: e.target.value })} /></label>
           <button className="primary-button" type="submit">Add to pantry</button>
         </form>
       )}
@@ -221,7 +229,7 @@ function InventoryPage({ inventory, formOpen, setFormOpen, form, setForm, addIte
                 <div className="food-info"><h3>{item.name}</h3><p>{item.quantity}</p></div>
                 <div className="expiry"><span className={expired ? 'status expired' : attention ? 'status soon' : 'status'}>
                   {expired ? 'Expired' : days === 0 ? 'Use today' : `${days} day${days !== 1 ? 's' : ''} left`}
-                </span><small>{new Date(`${item.expiry}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>
+                </span><small>{new Date(`${item.expiry}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}{item.expiryEstimated && <b className="estimated-tag">Estimated</b>}</small></div>
                 {!expired && <button className="use-button" onClick={() => logSaved(item)}><CheckCircle2 size={17} /> Used</button>}
                 <button className="icon-button danger" aria-label={`Delete ${item.name}`} onClick={() => deleteItem(item.id)}><Trash2 size={18} /></button>
               </article>
@@ -252,7 +260,7 @@ function RecipesPage({ inventory, selected, toggleSelected, generateRecipes, loa
       <div className="ingredient-picker">
         <div className="picker-heading"><h3>Choose ingredients <small>({selected.length || 'All'} selected)</small></h3><button onClick={() => setError('')}>Clear errors</button></div>
         <div className="chips">
-          {inventory.filter(item => daysUntil(item.expiry) >= 0).map(item => (
+          {inventory.map(withEstimatedExpiry).filter(item => daysUntil(item.expiry) >= 0).map(item => (
             <button key={item.id} className={selected.includes(item.id) ? 'chip selected' : 'chip'} onClick={() => toggleSelected(item.id)}>
               <span>{item.emoji || '🥕'}</span>{item.name}{daysUntil(item.expiry) <= 3 && <i>Use soon</i>}
             </button>
@@ -330,6 +338,22 @@ function BadgesPage({ savedKg, onInventory }) {
       </div>
     </div>
   )
+}
+
+function estimatedExpiry(name) {
+  const key = name.toLowerCase()
+  let days = 7
+  if (/spinach|lettuce|leaf|milk|fish|meat|berries|mushroom|tomato/.test(key)) days = 3
+  else if (/bread|cheese|eggs?|yogurt|banana|avocado|herb/.test(key)) days = 5
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.toISOString().split('T')[0]
+}
+
+function withEstimatedExpiry(item) {
+  if (item.expiry) return item
+  const expiry = estimatedExpiry(item.name)
+  return { ...item, expiry, expiryEstimated: true }
 }
 
 export default App
