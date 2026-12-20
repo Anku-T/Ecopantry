@@ -20,6 +20,8 @@ The Gemini key is only read by `server.js` and is never included in the browser 
 
 If Gemini is unavailable or not configured, EcoPantry shows an explicit error and a safe demo fallback. Recipes always include a food-safety reminder; dates are not treated as proof of safety.
 
+Gemini also receives refreshed, server-fetched text from [101 Cookbooks](https://www.101cookbooks.com/) and [Purna's Kitchen ebooks](https://www.purnaskitchen.com/ebooks.html) as general cooking-style inspiration. The app does not copy source pages verbatim and cannot treat those sources as proof that an ingredient is safe.
+
 ## Estimates
 
 EcoPantry's impact dashboard is explicitly illustrative:

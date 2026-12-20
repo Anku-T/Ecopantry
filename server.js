@@ -10,6 +10,59 @@ const port = process.env.PORT || 4173
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 app.use(express.json({ limit: '1mb' }))
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', process.env.FRONTEND_URL || '*')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  if (req.method === 'OPTIONS') return res.sendStatus(204)
+  next()
+})
+
+const RECIPE_REFERENCE_URLS = [
+  'https://www.101cookbooks.com/',
+  'https://www.purnaskitchen.com/ebooks.html'
+]
+
+let referenceCache = { text: '', expiresAt: 0 }
+
+function stripHtml(html) {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&[a-z0-9#]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+async function fetchRecipeReferences() {
+  if (referenceCache.expiresAt > Date.now()) return referenceCache.text
+
+  const results = await Promise.all(RECIPE_REFERENCE_URLS.map(async url => {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'EcoPantry recipe assistant/1.0' },
+        signal: AbortSignal.timeout(8000)
+      })
+      if (!response.ok) throw new Error(`Reference returned ${response.status}`)
+      const html = await response.text()
+      const text = stripHtml(html).slice(0, 12000)
+      return text ? `SOURCE: ${url}\n${text}` : ''
+    } catch (error) {
+      console.warn(`Could not fetch recipe reference ${url}:`, error.message)
+      return ''
+    }
+  }))
+
+  const text = results.filter(Boolean).join('\n\n')
+  referenceCache = { text, expiresAt: Date.now() + 6 * 60 * 60 * 1000 }
+  return text
+}
 
 app.post('/api/recipes', async (req, res) => {
   const ingredients = Array.isArray(req.body.ingredients) ? req.body.ingredients : []
@@ -48,15 +101,20 @@ app.post('/api/recipes', async (req, res) => {
 
   try {
     const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+    const referenceText = await fetchRecipeReferences()
     const prompt = `You are a safe home-cooking recipe assistant named EcoPantry.
-Create 2 creative, beginner-friendly recipes using the provided selected ingredients.
+Create 2 highly diverse, creative, beginner-friendly recipes using the provided selected ingredients.
+Choose real dishes such as pizza, momo, cake, curry, tacos, fritters, soup, salad, pasta, dumplings, or another fitting dish—do not default to skillet or veggie bowl for every ingredient.
 Prioritize ingredients nearing their use-by date, but never treat a date alone as proof of safety.
 Never include, recommend, or imply using spoiled or unsafe food. If spoilage is suspected, the instructions must tell the user to discard the food.
-Only return ordinary edible ingredients and quantities that can realistically be purchased or prepared.
+Use the supplied reference website text only as inspiration for dish style and cooking technique. Do not copy text, headings, or recipes verbatim. You may not use the source websites as claims that an ingredient is safe.
+Only return ordinary edible ingredients and exact usable quantities. Include servings.
 Return only valid JSON, no markdown.
 Use this exact shape:
-{"recipes":[{"name":"string","prepTime":"string","cookTime":"string","difficulty":"string","selectedIngredientsUsed":["string"],"additionalIngredients":["string"],"ingredients":["Ingredient with quantity"],"instructions":["step"]}]}
-Selected ingredients, quantities, and use-by dates: ${JSON.stringify(safeIngredients)}.`
+{"recipes":[{"name":"string","prepTime":"string","cookTime":"string","servings":"string","difficulty":"string","selectedIngredientsUsed":["string"],"additionalIngredients":["string"],"ingredients":["Ingredient with exact quantity"],"instructions":["step"],"safetyTips":["tip"],"wasteSavingTips":["tip"]}]}
+Selected ingredients, quantities, and use-by dates: ${JSON.stringify(safeIngredients)}.
+Reference website inspiration:
+${referenceText || 'No reference text could be fetched; use general cooking knowledge.'}`
 
     const aiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',
@@ -84,11 +142,14 @@ Selected ingredients, quantities, and use-by dates: ${JSON.stringify(safeIngredi
       name: String(recipe.name || 'Pantry creation'),
       prepTime: String(recipe.prepTime || '10 min'),
       cookTime: String(recipe.cookTime || '20 min'),
+      servings: String(recipe.servings || '2 servings'),
       difficulty: String(recipe.difficulty || 'Easy'),
       selectedIngredientsUsed: Array.isArray(recipe.selectedIngredientsUsed) ? recipe.selectedIngredientsUsed : [],
       additionalIngredients: Array.isArray(recipe.additionalIngredients) ? recipe.additionalIngredients : [],
       ingredients: Array.isArray(recipe.ingredients) ? recipe.ingredients : [],
-      instructions: Array.isArray(recipe.instructions) ? recipe.instructions : []
+      instructions: Array.isArray(recipe.instructions) ? recipe.instructions : [],
+      safetyTips: Array.isArray(recipe.safetyTips) ? recipe.safetyTips : ['Inspect food before use and discard anything that is moldy, unusually smelling, or suspected to be unsafe. A use-by date alone is not proof of safety.'],
+      wasteSavingTips: Array.isArray(recipe.wasteSavingTips) ? recipe.wasteSavingTips : ['Use remaining ingredients promptly and refrigerate leftovers safely.']
     }))
 
     res.json({ recipes: normalized })
